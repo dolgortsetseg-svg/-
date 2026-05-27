@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Зургийг ол – Үгээ бич</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom, #dff6ff, #ffffff);
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    header {
+      background: #4caf50;
+      color: white;
+      padding: 20px;
+      font-size: 32px;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .level-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    button {
+      border: none;
+      border-radius: 16px;
+      padding: 15px;
+      font-size: 22px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    .level-btn {
+      background: #ffeb3b;
+    }
+
+    .game-area {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .emoji {
+      font-size: 120px;
+      margin: 20px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .option-btn {
+      background: #2196f3;
+      color: white;
+      font-size: 28px;
+      padding: 20px;
+    }
+
+    .message {
+      font-size: 32px;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+
+    .score {
+      font-size: 28px;
+      margin-top: 10px;
+      color: #e91e63;
+      font-weight: bold;
+    }
+
+    .next-btn {
+      background: #ff9800;
+      color: white;
+      margin-top: 20px;
+      display: none;
+    }
+
+    .home-btn {
+      background: #9c27b0;
+      color: white;
+      margin-top: 20px;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding: 15px;
+      background: #4caf50;
+      color: white;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    🎮 Зургийг ол – Үгээ бич
+  </header>
+
+  <div class="container">
+    <h2>Түвшингээ сонгоно уу</h2>
+
+    <div class="level-buttons">
+      <button class="level-btn" onclick="startLevel('family')">👨‍👩‍👧 Гэр бүл</button>
+      <button class="level-btn" onclick="startLevel('colors')">🎨 Өнгө</button>
+      <button class="level-btn" onclick="startLevel('animals')">🐻 Амьтад</button>
+      <button class="level-btn" onclick="startLevel('school')">📚 Хичээлийн хэрэгсэл</button>
+      <button class="level-btn" onclick="startLevel('nature')">☀️ Байгаль</button>
+    </div>
+
+    <div class="game-area" id="gameArea">
+      <div class="score" id="score">Оноо: 0</div>
+      <div class="emoji" id="emoji">😀</div>
+      <div class="options" id="options"></div>
+      <div class="message" id="message"></div>
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">➡ Дараагийн асуулт</button>
+      <br>
+      <button class="home-btn" onclick="goHome()">🏠 Нүүр хуудас</button>
+    </div>
+  </div>
+
+  <footer>
+    1-р ангийн сурагчдад зориулсан боловсролын тоглоом
+  </footer>
+
+  <script>
+    const levels = {
+      family: [
+        { emoji: '👴', answer: 'өвөө', options: ['өвөө', 'аав', 'ах'] },
+        { emoji: '👵', answer: 'эмээ', options: ['эгч', 'эмээ', 'ээж'] },
+        { emoji: '👩', answer: 'ээж', options: ['ээж', 'дүү', 'авга'] },
+        { emoji: '👨', answer: 'аав', options: ['нагац', 'аав', 'ах'] },
+        { emoji: '👦', answer: 'ах', options: ['ах', 'дүү', 'эмээ'] }
+      ],
+
+      colors: [
+        { emoji: '🟥', answer: 'улаан', options: ['хар', 'улаан', 'шар'] },
+        { emoji: '🟩', answer: 'ногоон', options: ['ногоон', 'хөх', 'цагаан'] },
+        { emoji: '⬛', answer: 'хар', options: ['хар', 'бор', 'улаан'] },
+        { emoji: '🟨', answer: 'шар', options: ['шар', 'ягаан', 'хүрэн'] },
+        { emoji: '🟦', answer: 'хөх', options: ['хөх', 'ногоон', 'цагаан'] }
+      ],
+
+      animals: [
+        { emoji: '🐶', answer: 'нохой', options: ['муур', 'нохой', 'үнэг'] },
+        { emoji: '🐱', answer: 'муур', options: ['чоно', 'муур', 'туулай'] },
+        { emoji: '🐻', answer: 'баавгай', options: ['баавгай', 'ямаа', 'хонь'] },
+        { emoji: '🐰', answer: 'туулай', options: ['тэмээ', 'туулай', 'адуу'] },
+        { emoji: '🐝', answer: 'зөгий', options: ['ялаа', 'зөгий', 'аалз'] }
+      ],
+
+      school: [
+        { emoji: '📘', answer: 'ном', options: ['дэвтэр', 'ном', 'цаас'] },
+        { emoji: '✏️', answer: 'харандаа', options: ['үзэг', 'бал', 'харандаа'] },
+        { emoji: '📏', answer: 'шугам', options: ['баллуур', 'шугам', 'цавуу'] },
+        { emoji: '✂️', answer: 'хайч', options: ['хайч', 'цаас', 'ном'] },
+        { emoji: '🧴', answer: 'цавуу', options: ['цавуу', 'бал', 'үзэг'] }
+      ],
+
+      nature: [
+        { emoji: '☀️', answer: 'нар', options: ['үүл', 'нар', 'салхи'] },
+        { emoji: '☁️', answer: 'үүл', options: ['бороо', 'үүл', 'мөс'] },
+        { emoji: '🌧️', answer: 'бороо', options: ['цас', 'бороо', 'ус'] },
+        { emoji: '❄️', answer: 'цас', options: ['цас', 'салхи', 'тэнгэр'] },
+        { emoji: '🧊', answer: 'мөс', options: ['мөс', 'ус', 'нар'] }
+      ]
+    };
+
+    let currentLevel = [];
+    let currentIndex = 0;
+    let score = 0;
+
+    function startLevel(levelName) {
+      currentLevel = shuffle([...levels[levelName]]);
+      currentIndex = 0;
+      score = 0;
+      document.getElementById('gameArea').style.display = 'block';
+      document.getElementById('message').textContent = '';
+      updateScore();
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const question = currentLevel[currentIndex];
+      document.getElementById('emoji').textContent = question.emoji;
+
+      const optionsDiv = document.getElementById('options');
+      optionsDiv.innerHTML = '';
+
+      shuffle([...question.options]).forEach(option => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = option;
+        btn.onclick = () => checkAnswer(option);
+        optionsDiv.appendChild(btn);
+      });
+
+      document.getElementById('nextBtn').style.display = 'none';
+    }
+
+    function checkAnswer(selected) {
+      const correct = currentLevel[currentIndex].answer;
+      const message = document.getElementById('message');
+
+      if (selected === correct) {
+        message.textContent = '🎉 Мундаг байна!';
+        message.style.color = 'green';
+        score += 10;
+      } else {
+        message.textContent = '😊 Дахиад оролдоорой!';
+        message.style.color = 'red';
+      }
+
+      updateScore();
+      document.getElementById('nextBtn').style.display = 'inline-block';
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+
+      if (currentIndex >= currentLevel.length) {
+        document.getElementById('emoji').textContent = '🏆';
+        document.getElementById('options').innerHTML = '';
+        document.getElementById('message').innerHTML = `Тоглоом дууслаа!<br>Нийт оноо: ${score}`;
+        document.getElementById('nextBtn').style.display = 'none';
+        return;
+      }
+
+      document.getElementById('message').textContent = '';
+      loadQuestion();
+    }
+
+    function updateScore() {
+      document.getElementById('score').textContent = 'Оноо: ' + score;
+    }
+
+    function goHome() {
+      document.getElementById('gameArea').style.display = 'none';
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+  </script>
+  <!--
+    🌐 НЭЭЛТТЭЙ БОЛГОЖ АШИГЛАХ АРГА
+
+    1. Энэ файлыг index.html нэрээр хадгална.
+    2. GitHub.com дээр үнэгүй account нээнэ.
+    3. New Repository үүсгэнэ.
+    4. index.html файлаа upload хийнэ.
+    5. Settings → Pages → Deploy from branch → main сонгоно.
+    6. Save дарна.
+    7. Ингээд тоглоом интернетээр бүх хүнд нээлттэй болно.
+
+    Мөн дараах үнэгүй сайтуудад upload хийж болно:
+    - Netlify
+    - Vercel
+    - GitHub Pages
+  -->
+</body>
+</html>
